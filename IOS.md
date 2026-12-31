@@ -65,6 +65,8 @@ lock-screen sizes. Add it from the home screen (long-press → Edit → Add Widg
   creates on launch and keeps in the shared Keychain group. You can revoke it in Settings → API tokens; signing out
   revokes it too. This needs `PUBLIC_API_ENABLED=true` on the server; without it the widget only updates from the app.
 - Goals always come from the app (they include activity and adaptive adjustments the server doesn't calculate).
+  The calorie goal is the week plan's for that day (banking, flex days), so after midnight the widget keeps
+  yesterday's until the app is opened.
 - The Xcode target was added with a script using the `xcodeproj` gem that ships with CocoaPods; it's now part of
   `App.xcodeproj`, so `npx cap sync ios` leaves it alone.
 

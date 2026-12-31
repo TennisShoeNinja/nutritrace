@@ -21,7 +21,7 @@ const _dlog = import.meta.env.DEV
 //   server/lib/server-only-keys.js). OAuth app credentials etc.
 //
 export const USER_PREFS = new Set([
-  'energyUnit','mealNames','goals','goalTemplates','calorieGoalMode','calorieGoalFactor',
+  'energyUnit','mealNames','goals','flexDays','weekBudgets','goalTemplates','calorieGoalMode','calorieGoalFactor',
   'fastingEnabled','fastingDefaultHours','fastingNotifyOnGoal','fastingCustomPresets',
   'fastingScheduleEnabled','fastingScheduleTime','fastingScheduleDays','fastingScheduleGoal',
   'fastingScheduleLastFired',
@@ -516,6 +516,10 @@ export const language          = createSettingStore('language',          'en');
 export const energyUnit        = createSettingStore('energyUnit',       'kcal');
 export const mealNames         = createSettingStore('mealNames',        ['Breakfast','Lunch','Dinner','Snacks']);
 export const goals             = createSettingStore('goals',            {});
+// fork: weekly budget. flexDays: { iso: { extra, kind } } (lib/flex-days.js);
+// weekBudgets: { week's Monday: kcal budget }, for scoring past weeks.
+export const flexDays          = createSettingStore('flexDays',         {});
+export const weekBudgets       = createSettingStore('weekBudgets',      {});
 export const goalTemplates     = createSettingStore('goalTemplates',    []);
 export const calorieGoalMode   = createSettingStore('calorieGoalMode',   'fixed');  // 'fixed' | 'dynamic' | 'adaptive'
 // Intermittent-fasting tracker — opt-in widget on the Diary plus a Stats card.

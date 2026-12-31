@@ -7,15 +7,15 @@ import { test } from 'node:test';
 import { weekIsos } from '../src/lib/weekly-budget.js';
 import { weekNutrition, dayWeight, weekWeight, shiftWeek, fixtureWithings, goalDir } from '../src/lib/week-summary.js';
 
-const isos = weekIsos('2026-11-25');               // Sun 22 .. Sat 28
+const isos = weekIsos('2026-11-25');               // Mon 23 .. Sun 29
 const prevIsos = shiftWeek(isos);
-const WED = isos[3];
+const THU = isos[3];
 const GOALS = { kcal: 2200, protein: 234, carbs: 179, fat: 61 };
 const day = (i, kcal, protein, carbs, fat, logged = true) => ({ iso: isos[i], logged, kcal, protein, carbs, fat });
 const row = (s, k) => s.rows.find(r => r.key === k);
 
 test('last week is the 7 days before', () => {
-  assert.deepEqual([prevIsos[0], prevIsos[6]], ['2026-11-15', '2026-11-21']);
+  assert.deepEqual([prevIsos[0], prevIsos[6]], ['2026-11-16', '2026-11-22']);
 });
 
 test('averages finished logged days only and checks each goal its own way', () => {
@@ -25,7 +25,7 @@ test('averages finished logged days only and checks each goal its own way', () =
     day(2, 0, 0, 0, 0, false),        // nothing logged: left out
     day(3, 900, 80, 60, 20),          // today, still eating: left out
     day(4, 0, 0, 0, 0, false), day(5, 0, 0, 0, 0, false), day(6, 0, 0, 0, 0, false),
-  ], GOALS, WED);
+  ], GOALS, THU);
   assert.equal(s.n, 2);
   assert.deepEqual(row(s, 'kcal'),    { ...row(s, 'kcal'), value: 2200, goal: 2200, ok: true });   // at max is fine
   assert.deepEqual(row(s, 'protein'), { ...row(s, 'protein'), value: 235, ok: true });            // min, over
@@ -38,12 +38,12 @@ test('averages finished logged days only and checks each goal its own way', () =
 
 test('per-day kcal targets average into the kcal goal', () => {
   const days = [day(0, 2000, 0, 0, 0), day(1, 2000, 0, 0, 0)].map((d, i) => ({ ...d, kcalGoal: i ? 2400 : 2000 }));
-  const s = weekNutrition(days, GOALS, WED);
+  const s = weekNutrition(days, GOALS, THU);
   assert.equal(row(s, 'kcal').goal, 2200);
 });
 
 test('no logged days: no averages, nothing marked', () => {
-  const s = weekNutrition([day(0, 0, 0, 0, 0, false)], GOALS, WED);
+  const s = weekNutrition([day(0, 0, 0, 0, 0, false)], GOALS, THU);
   assert.equal(s.n, 0);
   assert.ok(s.rows.every(r => r.value == null && r.ok == null));
   assert.equal(s.proteinHit, 0);
@@ -93,7 +93,7 @@ test('no weigh-ins last week: no change shown', () => {
 });
 
 test('fixture leaves future days empty', () => {
-  const f = fixtureWithings(prevIsos, isos, WED);
+  const f = fixtureWithings(prevIsos, isos, THU);
   assert.ok(f[isos[3]] && !f[isos[4]]);
 });
 
@@ -102,7 +102,7 @@ test('a saved goal decides min or max', () => {
   assert.equal(goalDir({ max: 179 }), 'max');
   assert.equal(goalDir({ min: 150, max: 179 }), 'max');
   assert.equal(goalDir(null), null);
-  const s = weekNutrition([day(0, 2100, 200, 170, 60)], GOALS, WED, { carbs: 'min' });
+  const s = weekNutrition([day(0, 2100, 200, 170, 60)], GOALS, THU, { carbs: 'min' });
   assert.equal(row(s, 'carbs').min, true);
   assert.equal(row(s, 'carbs').ok, false);     // 170 under a 179 floor
   assert.equal(row(s, 'protein').min, true);   // default kept

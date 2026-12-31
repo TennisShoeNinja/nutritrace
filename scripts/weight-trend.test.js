@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { weeklyTrend, bandStatus, normalizeBand, fixtureDays, DEFAULT_BAND } from '../src/lib/weight-trend.js';
 import { weekIsos } from '../src/lib/weekly-budget.js';
 
-const TODAY = '2026-11-25';                      // a Wednesday; week is Sun 22 .. Sat 28
+const TODAY = '2026-11-25';                      // a Wednesday; week is Mon 23 .. Sun 29
 
 // One weigh-in per day at `w(weekIndex, dayIndex)`, oldest week first.
 function daysFor(weeks, w, kcal = 2200) {
@@ -28,7 +28,7 @@ function daysFor(weeks, w, kcal = 2200) {
 test('returns the requested weeks, current week last and marked partial', () => {
   const r = weeklyTrend(daysFor(6, () => 259), { today: TODAY, weeks: 5 });
   assert.equal(r.weeks.length, 5);
-  assert.equal(r.weeks.at(-1).start, '2026-11-22');
+  assert.equal(r.weeks.at(-1).start, '2026-11-23');
   assert.equal(r.weeks.at(-1).partial, true);
   assert.equal(r.weeks[0].partial, false);
 });

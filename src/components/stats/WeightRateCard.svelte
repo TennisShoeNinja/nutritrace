@@ -1,7 +1,7 @@
 <!--
   WeightRateCard.svelte: rate of loss, week over week (fork addition).
 
-  The last five Sunday-to-Saturday weeks: average weight, the change from
+  The last five Monday-to-Sunday weeks: average weight, the change from
   the week before in weight and as % of body weight, and the week's average
   kcal. Each change is coloured against a target band (Settings key
   weightRateBand, default 0.5-1.0% a week), green inside, amber outside.
@@ -86,7 +86,7 @@
   <div class="wr-head">
     <div>
       <div class="wr-title">Rate of loss</div>
-      <div class="wr-sub">Weekly averages, Sunday to Saturday</div>
+      <div class="wr-sub">Weekly averages, Monday to Sunday</div>
     </div>
     <button class="wr-band" on:click={() => { editing = !editing; draftMin = band.min; draftMax = band.max; }}
             aria-expanded={editing} title="Change the target band">

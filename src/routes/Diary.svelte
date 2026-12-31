@@ -494,6 +494,10 @@
   // don't drift when you log a workout.
   $: _effectiveActive = ($diaryShowActivity && $calorieAdjustFromActivity ? ($activitySummary?.effective || 0) : 0);
   $: caloriesGoalAdjusted = caloriesGoal + _effectiveActive;
+  // fork: the week's plan for this day (banking, flex days, going over), from
+  // TodayWeekCard. Every calorie goal the Diary shows uses it.
+  let _weekDayGoal = null;
+  $: dayKcalGoal = _weekDayGoal ?? caloriesGoalAdjusted;
 
   $: _hasBottomNav = $navStyle === 'bottom' || $navStyle === 'both';
 
@@ -889,7 +893,7 @@
   $: fatGoal   = _macroGoal('fat', $currentDate);
   $: carbGoal  = _macroGoal('carbohydrates', $currentDate);
   $: protGoal  = _macroGoal('proteins', $currentDate);
-  $: calPct    = Math.min(100, ((totals.calories||0) / caloriesGoalAdjusted) * 100);
+  $: calPct    = Math.min(100, ((totals.calories||0) / dayKcalGoal) * 100);
 
   // iOS widget: today's calories/macros and the goals exactly as shown here
   // (activity, dynamic and adaptive adjustments included). No-op off iOS.
@@ -897,7 +901,7 @@
     pushWidgetSnapshot({
       date: $currentDate,
       kcal: totals.calories || 0,
-      kcalGoal: caloriesGoalAdjusted,
+      kcalGoal: dayKcalGoal,
       protein: totals.proteins || 0,
       proteinGoal: protGoal,
       proteinIsMin: $goals?.proteins?.min != null && $goals?.proteins?.max == null,
@@ -1888,7 +1892,7 @@
       protein={$_protTween}
       carbs={$_carbTween}
       fat={$_fatTween}
-      goalKcal={caloriesGoalAdjusted}
+      goalKcal={dayKcalGoal}
       proteinGoal={protGoal}
       carbGoal={carbGoal}
       fatGoal={fatGoal}
@@ -2133,7 +2137,7 @@
       <FastingWidget />
     {/if}
     <!-- fork: today / week card -->
-    <TodayWeekCard
+    <TodayWeekCard bind:dayGoal={_weekDayGoal}
       currentDate={$currentDate} goal={$goals?.calories} fallbackGoal={caloriesGoal}
       activityBonus={caloriesGoalAdjusted - caloriesGoal} refreshKey={_weekStripRefreshKey}
       eatenKcal={$_calTween} protein={$_protTween} carbs={$_carbTween} fat={$_fatTween}
@@ -2649,7 +2653,7 @@
       <div class="dbb-detail-row">
         <div class="dbb-kcal">
           {#if _totalsMode === 'remaining'}
-            {@const _remEnergy = Nutrition.displayEnergy(caloriesGoalAdjusted - Math.round($_calTween), $energyUnit)}
+            {@const _remEnergy = Nutrition.displayEnergy(dayKcalGoal - Math.round($_calTween), $energyUnit)}
             <span class="dbb-num">{_remEnergy.value.toLocaleString()}</span>
             <span class="dbb-unit">{#if $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null}⚡ {:else if $calorieGoalMode === 'adaptive' && _adaptiveTdee != null}📈 {/if}{#if _effectiveActive > 0}<span class="material-symbols-rounded dbb-activity-cue" title="Adjusted for activity">directions_run</span> {/if}{_remEnergy.unit} left</span>
           {:else}
@@ -2674,9 +2678,9 @@
         </div>
       </div>
       {#if _effectiveActive > 0 && _totalsMode === 'remaining'}
-        {@const _gE = Nutrition.displayEnergy(caloriesGoal, $energyUnit)}
+        {@const _gE = Nutrition.displayEnergy(dayKcalGoal - _effectiveActive, $energyUnit)}
         {@const _aE = Nutrition.displayEnergy(_effectiveActive, $energyUnit)}
-        {@const _adjE = Nutrition.displayEnergy(caloriesGoalAdjusted, $energyUnit)}
+        {@const _adjE = Nutrition.displayEnergy(dayKcalGoal, $energyUnit)}
         <div class="dbb-activity-breakdown text-3 text-sm">
           Goal {_gE.value.toLocaleString()} <span style="color:#4FFFB0">+ Activity {_aE.value.toLocaleString()}</span> = {_adjE.value.toLocaleString()} {_adjE.unit}
         </div>
@@ -3252,7 +3256,7 @@
         <div class="ns-ring-wrap">
           <MacroRing
             calories={totals.calories || 0}
-            caloriesGoal={caloriesGoalAdjusted}
+            caloriesGoal={dayKcalGoal}
             fat={totals.fat || 0}
             carbs={totals.carbohydrates || 0}
             protein={totals.proteins || 0}
