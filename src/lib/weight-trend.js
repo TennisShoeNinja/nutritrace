@@ -4,7 +4,7 @@
  *
  * Daily weight swings 2-4 lb with water and sodium, so each week is the
  * average of its weigh-ins, and the change is this week's average minus
- * last week's. Weeks run Sunday to Saturday, like the Diary's week strip
+ * last week's. Weeks run Monday to Sunday, like the Diary's week strip
  * (weekIsos in weekly-budget.js).
  *
  * The target band is a weekly LOSS as % of body weight: { min: 0.5, max: 1.0 }
