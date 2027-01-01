@@ -1992,4 +1992,12 @@
       position: static;
     }
   }
+  /* iPhone Duo open upright (about 626-669px) */
+  @media (max-width: 719px) {
+    :global(html.wide-content) .goals-body {
+      grid-template-columns: minmax(0, 1fr) 270px;
+      column-gap: 12px;
+    }
+    .goals-preview-ring { flex-direction: column; }
+  }
 </style>

@@ -1397,6 +1397,15 @@
       padding-left: 16px;
     }
   }
+  /* iPhone Duo open upright (about 626-669px) */
+  @media (max-width: 719px) {
+    :global(html.wide-content) .editor-content {
+      grid-template-columns: 270px minmax(0, 1fr);
+      column-gap: 12px;
+    }
+    :global(html.wide-content) .nutrition-fields { grid-template-columns: minmax(0, 1fr); }
+    .photo-btn-row { flex-wrap: wrap; }
+  }
   /* Three columns on ultrawide so short number fields don't span
      an entire ~700px half-column. Kicks in at ≥1600 so it only
      applies when there's genuinely room. */

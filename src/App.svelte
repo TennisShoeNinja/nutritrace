@@ -249,8 +249,14 @@
   // access to Goals/Settings/Logout via the hamburger menu.
   // Threshold 768px = standard tablet breakpoint.
   let _viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024;
+  // Read only when the width changes: the iOS keyboard shrinks the height, and
+  // opening it must not drop the page out of two columns.
+  let _viewportH = typeof window !== 'undefined' ? window.innerHeight : 768;
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', () => { _viewportW = window.innerWidth; });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth !== _viewportW) _viewportH = window.innerHeight;
+      _viewportW = window.innerWidth;
+    });
   }
   $: _persistentAllowed = _viewportW >= 768;
 
@@ -327,9 +333,13 @@
     // desktop-sized viewport. A foldable's inner display is around 840px
     // open flat, so a 1024px gate left it on the phone layout on the one
     // screen with the most room. Matches NoteTrace.
+    // From 600px too when the screen is tall: an iPhone Duo open upright
+    // (about 626-669px). The height keeps its closed screen, held sideways
+    // (678x466), on the phone layout.
     document.documentElement.classList.toggle(
       'wide-content',
-      !$forceMobileLayout && _viewportW - (sidebarPinned ? 280 : 0) >= 720,
+      !$forceMobileLayout && (_viewportW - (sidebarPinned ? 280 : 0) >= 720
+        || (!sidebarPinned && _viewportW >= 600 && _viewportH >= 600)),
     );
   }
   // Apply/remove banner-gradient class on the document so portaled top-bar

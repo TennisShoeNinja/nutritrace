@@ -1635,6 +1635,13 @@
     :global(html.wide-content) .settings-mobile-index { display: none; }
     :global(html.wide-content) .settings-desktop-hero { display: block; }
   }
+  /* iPhone Duo open upright (about 626-669px) */
+  @media (max-width: 719px) {
+    :global(html.wide-content) .settings-two-pane {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
 
   /* Desktop welcome hero: profile card is expandable inline. The
      chevron rotates 180° when expanded so the visual affordance
