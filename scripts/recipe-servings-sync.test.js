@@ -56,7 +56,7 @@ function fixture({ offline = false, useCache = true } = {}) {
   const localStorage = { getItem: key => storage.get(key) ?? null };
   const platform = loadClient('platform.js',
     ['resolveAssetUrl', 'setImageMap'], {
-      Capacitor: { isNativePlatform: () => true }, localStorage,
+      Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, localStorage,
     });
   platform.setImageMap(useCache ? { [original]: cached, [base + original]: cached } : {});
   const bindings = {
