@@ -1507,6 +1507,13 @@
       align-self: start;
     }
   }
+  /* iPhone Duo open upright (about 626-669px) */
+  @media (max-width: 719px) {
+    :global(html.wide-content) .editor-content {
+      grid-template-columns: 270px minmax(0, 1fr);
+      column-gap: 12px;
+    }
+  }
   .readonly-banner {
     display: flex; align-items: center; gap: 12px;
     padding: 12px var(--page-px);

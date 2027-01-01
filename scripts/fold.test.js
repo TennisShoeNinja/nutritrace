@@ -195,3 +195,20 @@ test("half open, the Diary's meals take both pages and the rail follows below; G
   assert.match(goals, /class="goals-body" bind:this=\{goalsBodyEl\} class:fold-pages=\{goalsFoldPages\}/);
   assert.match(goals, /:global\(html\.fold-book\.wide-content\) \.goals-body\.fold-pages \{\s*grid-template-columns: var\(--goals-left-w\) minmax\(0, 1fr\);\s*column-gap: var\(--goals-hinge\);/);
 });
+
+// An iPhone Duo open upright (626-669px) gets the two columns too. The Diary's
+// fixed rail is placed by JS, so its width has to match the CSS track.
+test('open upright, a tall 600px screen gets two columns and the Diary rail matches its track', () => {
+  const app = _read(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const expr = app.match(/'wide-content',\s*([\s\S]*?),\s*\);/)[1];
+  const wide = new Function('$forceMobileLayout', '_viewportW', '_viewportH', 'sidebarPinned', `return ${expr};`);
+  assert.equal(wide(false, 626, 890, false), true, 'open upright');
+  assert.equal(wide(false, 678, 466, false), false, 'closed, sideways');
+  assert.equal(wide(false, 466, 678, false), false, 'closed, upright');
+  assert.equal(wide(false, 951, 669, false), true, 'open sideways');
+  assert.equal(wide(false, 900, 1200, true), false, 'a pinned sidebar leaves too little room');
+  assert.equal(wide(true, 626, 890, false), false, 'Force Mobile Layout');
+  const diary = _read(new URL('../src/routes/Diary.svelte', import.meta.url), 'utf8');
+  const js = diary.match(/_railFixedWidthPx = window\.innerWidth < 720 \? (\d+) : 360;/)[1];
+  assert.match(diary, new RegExp(`max-width: 719px\\) \\{\\s*:global\\(html\\.wide-content\\) \\.diary-content \\{\\s*grid-template-columns: minmax\\(0, 1fr\\) ${js}px;`));
+});

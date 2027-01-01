@@ -565,11 +565,12 @@
   let _diaryContentEl  = null;
   function _measureRail() {
     if (!_diaryContentEl) return;
+    _railFixedWidthPx = window.innerWidth < 720 ? 270 : 360; // the CSS grid track
     // Grid's right edge is where the 360px rail column ends. We anchor
     // fixed-left there minus the column width so the fixed aside sits
     // exactly on top of the reserved cell.
     const gridRect = _diaryContentEl.getBoundingClientRect();
-    const colWidth = _railFixedWidthPx; // 360, the explicit grid track
+    const colWidth = _railFixedWidthPx;
     // gridRect.right is the padded edge; the track ends one padding in.
     const padRight = parseFloat(getComputedStyle(_diaryContentEl).paddingRight || '0') || 0;
     const leftPx = Math.max(0, Math.round(gridRect.right - padRight - colWidth));
@@ -4959,6 +4960,15 @@
       padding-right: 4px;
     }
     :global(html.wide-content) .diary-right-col > :global(*) { flex-shrink: 0; }
+    /* Its hide button has no way back here: the edge tab is desktop-only. */
+    :global(html.wide-content) .diary-right-col > :global(.rail-title) { display: none; }
+  }
+  /* iPhone Duo open upright (about 626-669px) */
+  @media (max-width: 719px) {
+    :global(html.wide-content) .diary-content {
+      grid-template-columns: minmax(0, 1fr) 270px; /* _measureRail uses the same 270 */
+      column-gap: 12px;
+    }
   }
 
   /* Half open like a book, the side rail would take the right-hand page and
